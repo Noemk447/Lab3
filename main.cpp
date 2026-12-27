@@ -1,10 +1,12 @@
-﻿#include <cstddef>
+﻿#include <cassert>
+#include <cstddef>
 #include <iomanip>
 #include <iostream>
 #include <string>
 #include <utility>
 #include <vector>
 
+constexpr std::size_t kMaxTotalRecords{ 30 };
 constexpr std::size_t kMaxNameBytes{ 60 };
 constexpr int kMinServices{ 0 };
 constexpr int kMaxServices{ 25 };
@@ -28,9 +30,11 @@ bool addEquipment(
     const std::string& rawName,
     int serviceCount)
 {
+    assert(names.size() == services.size());
     const std::string name{ trimSpaces(rawName) };
 
-    if (name.empty() || name.size() > kMaxNameBytes
+    if (names.size() >= kMaxTotalRecords
+        || name.empty() || name.size() > kMaxNameBytes
         || serviceCount < kMinServices || serviceCount > kMaxServices)
     {
         return false;
@@ -143,9 +147,7 @@ void printStatistics(
         }
     }
 
-    const double average{
-        static_cast<double>(sum) / services.size()
-    };
+    const double average{ static_cast<double>(sum) / services.size() };
 
     std::cout << "Count: " << services.size() << '\n';
     std::cout << "Sum of services: " << sum << '\n';
@@ -161,7 +163,8 @@ void sortEquipment(
     std::vector<std::string>& names,
     std::vector<int>& services)
 {
-    for (std::size_t i{ 0 }; i < services.size(); ++i)
+    assert(names.size() == services.size());
+    for (std::size_t i{ 0 }; i + 1 < services.size(); ++i)
     {
         std::size_t minIndex{ i };
         for (std::size_t j{ i + 1 }; j < services.size(); ++j)
